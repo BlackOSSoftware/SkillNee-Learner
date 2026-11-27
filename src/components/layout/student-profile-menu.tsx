@@ -51,7 +51,7 @@ export function StudentProfileMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
-        className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-2"
+        className="flex items-center gap-1.5 rounded-lg p-1.5 transition-colors hover:bg-surface-2 sm:gap-2.5 sm:px-2 sm:py-1.5"
       >
         <span className="relative">
           {user.profileImage ? (
@@ -59,10 +59,10 @@ export function StudentProfileMenu() {
             <img
               src={user.profileImage}
               alt=""
-              className="size-9 rounded-full object-cover ring-2 ring-line"
+              className="size-8 rounded-full object-cover ring-2 ring-line sm:size-9"
             />
           ) : (
-            <span className="flex size-9 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary/70 text-xs font-bold text-primary-fg shadow-sm ring-2 ring-line">
+            <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary/70 text-[11px] font-bold text-primary-fg shadow-sm ring-2 ring-line sm:size-9 sm:text-xs">
               {initials(user.firstName, user.lastName)}
             </span>
           )}

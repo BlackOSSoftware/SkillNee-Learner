@@ -36,7 +36,7 @@ export function StudentSidebar({
           <BrandMark size={36} priority />
           {showLabels && (
             <span className="leading-tight">
-              <span className="block text-[15px] font-bold tracking-tight text-sky-500 dark:text-sky-400">
+              <span className="block text-[15px] font-bold tracking-tight text-sky-600 dark:text-sky-300">
                 SkillBee
               </span>
               <span className="block text-[11px] font-medium text-sidebar-ink-subtle">

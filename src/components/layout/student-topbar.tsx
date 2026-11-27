@@ -20,7 +20,7 @@ export function StudentTopbar({ onMenu }: { onMenu: () => void }) {
   const current = findNavItem(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-1.5 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
       <button
         type="button"
         onClick={onMenu}
@@ -33,7 +33,7 @@ export function StudentTopbar({ onMenu }: { onMenu: () => void }) {
       <Link
         href="/dashboard"
         aria-label="SkillBee home"
-        className="flex shrink-0 items-center rounded-lg p-1 lg:hidden"
+        className="hidden shrink-0 items-center rounded-lg p-1 sm:flex lg:hidden"
       >
         <BrandMark size={30} />
       </Link>
@@ -82,7 +82,7 @@ export function StudentTopbar({ onMenu }: { onMenu: () => void }) {
 
       <NotificationDropdown />
 
-      <div className="h-6 w-px bg-line" aria-hidden />
+      <div className="hidden h-6 w-px bg-line sm:block" aria-hidden />
 
       <StudentProfileMenu />
     </header>

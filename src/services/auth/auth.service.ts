@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { apiClient } from '@/lib/api-client';
 import type { ApiEnvelope } from '@/types/api';
 import type {
@@ -28,7 +29,18 @@ export async function login(input: LoginInput): Promise<AuthSession> {
 
 export async function logout(): Promise<void> {
   // Cookie supplies the refresh token for revocation; body stays empty.
-  await apiClient.post<ApiEnvelope<{ message: string }>>('/auth/logout', {});
+  // /auth/logout is excluded from the 401-refresh interceptor, so an expired
+  // access token surfaces as 401 — the session is already dead, treat it as
+  // a successful logout and let the caller clear local state.
+  try {
+    await apiClient.post<ApiEnvelope<{ message: string }>>('/auth/logout', {});
+  } catch (err) {
+    if (axios.isAxiosError(err)) {
+      const status = err.response?.status;
+      if (status === 401 || status === 403) return;
+    }
+    throw err;
+  }
 }
 
 export async function fetchMe(): Promise<User> {

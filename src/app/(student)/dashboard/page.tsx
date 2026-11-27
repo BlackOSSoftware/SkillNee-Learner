@@ -164,7 +164,7 @@ export default function DashboardPage() {
       {/* ===== Hero ===== */}
       <div className="animate-card-enter relative mb-8 overflow-hidden rounded-3xl border border-line shadow-card">
         {/* gradient backdrop */}
-        <div className="absolute inset-0 bg-linear-to-br from-primary via-primary/90 to-[#0e7490]" aria-hidden />
+        <div className="absolute inset-0 bg-linear-to-br from-primary via-primary/90 to-primary-hover" aria-hidden />
         <div
           className="absolute -right-20 -top-24 size-72 rounded-full bg-white/10 blur-3xl"
           aria-hidden

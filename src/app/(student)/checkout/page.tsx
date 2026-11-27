@@ -188,7 +188,7 @@ export default function CheckoutPage() {
         name: 'SkillBee',
         description: `Order ${rz.orderNumber}`,
         prefill: { name: rz.name, email: rz.email, contact: rz.contact },
-        theme: { color: '#1592ca' },
+        theme: { color: '#0b6391' },
         handler: async (response: RazorpayCheckoutResponse) => {
           setPhase({ kind: 'processing', order });
           try {

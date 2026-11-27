@@ -7,8 +7,10 @@ import {
   HelpCircle,
   LayoutDashboard,
   LifeBuoy,
+  MessageCircle,
   Receipt,
   ShoppingCart,
+  Star,
   User,
   type LucideIcon,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Overview',
     items: [
+      { label: 'Messages', href: '/chat', icon: MessageCircle },
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
       { label: 'Cart', href: '/cart', icon: ShoppingCart },
     ],
@@ -44,6 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Assignments', href: '/assignments', icon: ClipboardList },
       { label: 'Quizzes', href: '/quizzes', icon: HelpCircle },
       { label: 'Certificates', href: '/certificates', icon: Award },
+      { label: 'Reviews', href: '/reviews', icon: Star },
     ],
   },
   {

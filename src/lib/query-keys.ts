@@ -69,6 +69,9 @@ export const queryKeys = {
     unreadCount: ['notifications', 'unread-count'] as const,
     latest: ['notifications', 'latest'] as const,
   },
+  reviews: {
+    mine: ['reviews', 'mine'] as const,
+  },
   support: {
     all: ['support'] as const,
     list: (params: Record<string, unknown>) => ['support', 'list', params] as const,
