@@ -6,16 +6,25 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Loader2, XCircle } from 'lucide-react';
 import { Skeleton } from '@/components/commerce/state-views';
 import { useCapturePayPalOrder } from '@/hooks/payments/use-payments';
+import { getMyOrder } from '@/services/checkout/checkout.service';
 import { normalizeApiError } from '@/lib/api-error';
 import { formatMinor } from '@/lib/money';
 import type { Order } from '@/types/commerce';
 
 type CaptureState =
   | { kind: 'capturing' }
+  | { kind: 'verifying' }
   | { kind: 'success'; order: Order }
-  | { kind: 'pending'; order: Order }
+  | { kind: 'pending'; order: Order | null }
   | { kind: 'failed'; message: string; order: Order | null }
   | { kind: 'missing' };
+
+const VERIFY_ATTEMPTS = 6;
+const VERIFY_INTERVAL_MS = 3000;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function PayPalReturnInner() {
   const searchParams = useSearchParams();
@@ -23,6 +32,14 @@ function PayPalReturnInner() {
   const capture = useCapturePayPalOrder();
   const [state, setState] = useState<CaptureState>({ kind: 'capturing' });
   const startedRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -41,6 +58,40 @@ function PayPalReturnInner() {
       return;
     }
 
+    const isPaid = (o: Order | null | undefined) =>
+      !!o && o.orderStatus === 'completed' && o.paymentStatus === 'captured';
+
+    // Network-level failure: the capture request may never have reached the
+    // backend (or the response was lost). The payment itself may still have
+    // succeeded — poll the authoritative order status instead of failing.
+    const verifyOrderStatus = async () => {
+      for (let attempt = 0; attempt < VERIFY_ATTEMPTS; attempt += 1) {
+        await delay(VERIFY_INTERVAL_MS);
+        if (!mountedRef.current) return;
+        try {
+          const order = await getMyOrder(orderId);
+          if (!mountedRef.current) return;
+          if (isPaid(order)) {
+            setState({ kind: 'success', order });
+            return;
+          }
+          if (order.orderStatus === 'failed' || order.orderStatus === 'cancelled') {
+            setState({
+              kind: 'failed',
+              order,
+              message: 'The payment could not be completed. You can try again from checkout.',
+            });
+            return;
+          }
+        } catch {
+          /* keep polling — transient API errors are expected here */
+        }
+      }
+      if (!mountedRef.current) return;
+      // Still unconfirmed — neutral pending state, never a false failure.
+      setState({ kind: 'pending', order: null });
+    };
+
     capture.mutate(
       { orderId, paypalOrderId },
       {
@@ -58,7 +109,14 @@ function PayPalReturnInner() {
           }
         },
         onError: (error) => {
-          setState({ kind: 'failed', order: null, message: normalizeApiError(error).message });
+          const normalized = normalizeApiError(error);
+          if (normalized.status === null) {
+            // Connection-level failure — verify server-side order status.
+            setState({ kind: 'verifying' });
+            void verifyOrderStatus();
+            return;
+          }
+          setState({ kind: 'failed', order: null, message: normalized.message });
         },
       }
     );
@@ -72,6 +130,24 @@ function PayPalReturnInner() {
           <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-hidden />
           <h2 className="mt-4 text-lg font-semibold text-ink">Confirming your PayPal payment…</h2>
           <p className="mt-1 text-sm text-ink-muted">Please wait while we verify with the server.</p>
+          <div className="mt-6 space-y-3">
+            <Skeleton className="h-4 w-3/4 mx-auto" />
+            <Skeleton className="h-4 w-1/2 mx-auto" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.kind === 'verifying') {
+    return (
+      <div className="mx-auto max-w-xl">
+        <div className="rounded-2xl border border-line bg-surface p-10 text-center shadow-card">
+          <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-hidden />
+          <h2 className="mt-4 text-lg font-semibold text-ink">Verifying your payment…</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Your payment may have been received. We are verifying your order. Please do not make another payment.
+          </p>
           <div className="mt-6 space-y-3">
             <Skeleton className="h-4 w-3/4 mx-auto" />
             <Skeleton className="h-4 w-1/2 mx-auto" />
@@ -132,7 +208,7 @@ function PayPalReturnInner() {
           <Loader2 className="mx-auto size-10 text-warning" aria-hidden />
           <h2 className="mt-4 text-2xl font-semibold text-ink">Payment pending</h2>
           <p className="mt-2 text-sm text-ink-muted">
-            PayPal approved the payment but capture is still processing. We will update your order shortly.
+            Your payment may have been received. We are still verifying your order — please do not make another payment. Check your orders page for the latest status.
           </p>
           <Link href="/orders" className="mt-6 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-fg hover:bg-primary-hover">
             View orders
