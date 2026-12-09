@@ -2,9 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { AuthHeading, AuthLink, AuthLinks, FormAlert, GuestGuard } from '@/components/auth/auth-helpers';
+import { AuthHeading, AuthLink, AuthLinks, AuthNextLink, FormAlert, GuestGuard } from '@/components/auth/auth-helpers';
 import { FormField, PasswordField } from '@/components/auth/form-field';
 import { useLogin, useLogout } from '@/hooks/auth/use-auth';
+import { goAfterAuth } from '@/lib/post-auth-redirect';
 
 interface FieldErrors {
   email?: string;
@@ -46,7 +47,7 @@ export default function LoginPage() {
         setRoleError(new Error('Invalid email or password.'));
         return;
       }
-      router.replace('/dashboard');
+      goAfterAuth(router);
     } catch {
       // API error rendered via FormAlert below
     }
@@ -94,7 +95,7 @@ export default function LoginPage() {
       </form>
 
       <AuthLinks>
-        New to SkillBee? <AuthLink href="/register">Create an account</AuthLink>
+        New to SkillBee? <AuthNextLink href="/register">Create an account</AuthNextLink>
       </AuthLinks>
     </GuestGuard>
   );

@@ -7,9 +7,12 @@ import type {
   ForgotPasswordResult,
   LoginInput,
   RegisterInput,
+  RegisterResponse,
+  ResendVerificationResult,
   ResetPasswordInput,
   UpdateProfileInput,
   User,
+  VerifyEmailInput,
 } from '@/types/auth';
 
 /**
@@ -17,8 +20,18 @@ import type {
  * The backend sets HttpOnly cookies; response tokens are ignored by design.
  */
 
-export async function register(input: RegisterInput): Promise<AuthSession> {
-  const res = await apiClient.post<ApiEnvelope<AuthSession>>('/auth/register', input);
+export async function register(input: RegisterInput): Promise<RegisterResponse> {
+  const res = await apiClient.post<ApiEnvelope<RegisterResponse>>('/auth/register', input);
+  return res.data.data;
+}
+
+export async function verifyEmail(input: VerifyEmailInput): Promise<AuthSession> {
+  const res = await apiClient.post<ApiEnvelope<AuthSession>>('/auth/verify-email', input);
+  return res.data.data;
+}
+
+export async function resendVerification(email: string): Promise<ResendVerificationResult> {
+  const res = await apiClient.post<ApiEnvelope<ResendVerificationResult>>('/auth/resend-verification', { email });
   return res.data.data;
 }
 

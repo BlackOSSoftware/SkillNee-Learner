@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CircleAlert } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import { normalizeApiError } from '@/lib/api-error';
+import { goAfterAuth } from '@/lib/post-auth-redirect';
 import { cn } from '@/lib/cn';
 
 /** Standard heading block for auth pages. */
@@ -49,13 +50,29 @@ export function AuthLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
+/**
+ * AuthLink that carries the current `?next=` param over to the target auth
+ * page, so switching between login/register never loses the post-auth
+ * destination (e.g. a course page).
+ */
+export function AuthNextLink({ href, children }: { href: string; children: ReactNode }) {
+  const [url, setUrl] = useState(href);
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next) {
+      setUrl(`${href}${href.includes('?') ? '&' : '?'}next=${encodeURIComponent(next)}`);
+    }
+  }, [href]);
+  return <AuthLink href={url}>{children}</AuthLink>;
+}
+
 /** Redirects authenticated users away from auth pages to the dashboard. */
 export function GuestGuard({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === 'authenticated') router.replace('/dashboard');
+    if (status === 'authenticated') goAfterAuth(router);
   }, [status, router]);
 
   if (status !== 'unauthenticated') {

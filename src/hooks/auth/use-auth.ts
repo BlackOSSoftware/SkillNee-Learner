@@ -9,15 +9,19 @@ import {
   login,
   logout,
   register,
+  resendVerification,
   resetPassword,
   updateProfile,
+  verifyEmail,
 } from '@/services/auth/auth.service';
+import { isVerificationRequired } from '@/types/auth';
 import type {
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
   ResetPasswordInput,
   UpdateProfileInput,
+  VerifyEmailInput,
 } from '@/types/auth';
 
 /** Current authenticated user. 401s are handled by the axios refresh interceptor. */
@@ -57,10 +61,31 @@ export function useRegister() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: RegisterInput) => register(input),
+    onSuccess: (result) => {
+      // Only a full AuthSession means the account was created + logged in.
+      if (!isVerificationRequired(result)) {
+        queryClient.setQueryData(queryKeys.auth.me, result.user);
+        notifySessionEstablished();
+      }
+    },
+  });
+}
+
+/** Step 2 of registration — verifies the emailed OTP and starts the session. */
+export function useVerifyEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VerifyEmailInput) => verifyEmail(input),
     onSuccess: (session) => {
       queryClient.setQueryData(queryKeys.auth.me, session.user);
       notifySessionEstablished();
     },
+  });
+}
+
+export function useResendVerification() {
+  return useMutation({
+    mutationFn: (email: string) => resendVerification(email),
   });
 }
 

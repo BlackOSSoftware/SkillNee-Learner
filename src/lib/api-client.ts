@@ -27,6 +27,8 @@ const refreshClient = axios.create(baseConfig);
 const AUTH_PATHS_WITHOUT_REFRESH = [
   '/auth/login',
   '/auth/register',
+  '/auth/verify-email',
+  '/auth/resend-verification',
   '/auth/refresh',
   '/auth/logout',
   '/auth/forgot-password',

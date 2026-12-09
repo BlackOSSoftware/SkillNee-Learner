@@ -33,7 +33,8 @@ function ResetPasswordForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const errors: FieldErrors = {};
-    errors.password = passwordError(password);
+    const pwError = passwordError(password);
+    if (pwError) errors.password = pwError;
     if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match';
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0 || !token) return;

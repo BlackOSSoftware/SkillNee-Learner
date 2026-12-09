@@ -34,8 +34,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Overview',
     items: [
-      { label: 'Messages', href: '/chat', icon: MessageCircle },
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Messages', href: '/chat', icon: MessageCircle },
       { label: 'Cart', href: '/cart', icon: ShoppingCart },
     ],
   },

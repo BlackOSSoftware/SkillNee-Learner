@@ -41,6 +41,29 @@ export interface RegisterInput {
   password: string;
 }
 
+/** POST /auth/register now returns this — account is created after OTP verify. */
+export interface RegisterVerificationRequired {
+  requiresVerification: true;
+  email: string;
+  expiresInSeconds: number;
+}
+
+export type RegisterResponse = AuthSession | RegisterVerificationRequired;
+
+export function isVerificationRequired(res: RegisterResponse): res is RegisterVerificationRequired {
+  return 'requiresVerification' in res && res.requiresVerification === true;
+}
+
+export interface VerifyEmailInput {
+  email: string;
+  otp: string;
+}
+
+export interface ResendVerificationResult {
+  sent: boolean;
+  expiresInSeconds: number;
+}
+
 export interface LoginInput {
   email: string;
   password: string;
@@ -52,8 +75,6 @@ export interface ForgotPasswordInput {
 
 export interface ForgotPasswordResult {
   message: string;
-  /** Present only outside production (dev convenience). */
-  resetToken?: string;
 }
 
 export interface ResetPasswordInput {
