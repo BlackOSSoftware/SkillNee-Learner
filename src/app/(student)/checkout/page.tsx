@@ -280,6 +280,12 @@ export default function CheckoutPage() {
           <dd className="text-ink">{formatMinor(order.taxPaise, order.currency)}</dd>
         </div>
       ) : null}
+      {(order.taxIncludedPaise ?? 0) > 0 ? (
+        <div className="flex justify-between">
+          <dt className="text-ink-muted">GST included</dt>
+          <dd className="text-ink">{formatMinor(order.taxIncludedPaise ?? 0, order.currency)}</dd>
+        </div>
+      ) : null}
       <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
         <dt className="text-ink">Total</dt>
         <dd className="text-ink">{formatMinor(order.totalPaise, order.currency)}</dd>

@@ -9,25 +9,25 @@ import { cn } from '@/lib/cn';
 /** One soft accent per nav section — same visual language as the admin console. */
 const GROUP_TONE: Record<NavGroup['label'], { dot: string; tile: string; tileActive: string; icon: string; iconActive: string }> = {
   Overview: {
-    dot: 'bg-sky-400',
-    tile: 'bg-sky-500/10 group-hover:bg-sky-500/15 dark:bg-sky-400/10 dark:group-hover:bg-sky-400/20',
-    tileActive: 'bg-sky-500/15 ring-sky-500/20 dark:bg-sky-400/25 dark:ring-sky-300/30',
-    icon: 'text-sky-500 dark:text-sky-300',
-    iconActive: 'text-sky-600 dark:text-sky-100',
+    dot: 'bg-primary-strong',
+    tile: 'bg-primary/10 group-hover:bg-primary/15 dark:bg-primary/10 dark:group-hover:bg-primary/20',
+    tileActive: 'bg-white/20 ring-white/30 dark:bg-white/20 dark:ring-white/30',
+    icon: 'text-primary-strong dark:text-primary',
+    iconActive: 'text-white dark:text-white',
   },
   'My Learning': {
-    dot: 'bg-teal-400',
-    tile: 'bg-teal-500/10 group-hover:bg-teal-500/15 dark:bg-teal-400/10 dark:group-hover:bg-teal-400/20',
-    tileActive: 'bg-teal-500/15 ring-teal-500/20 dark:bg-teal-400/25 dark:ring-teal-300/30',
-    icon: 'text-teal-500 dark:text-teal-300',
-    iconActive: 'text-teal-600 dark:text-teal-100',
+    dot: 'bg-primary-strong',
+    tile: 'bg-primary-strong/10 group-hover:bg-primary-strong/15 dark:bg-primary-strong/10 dark:group-hover:bg-primary-strong/20',
+    tileActive: 'bg-white/20 ring-white/30 dark:bg-white/20 dark:ring-white/30',
+    icon: 'text-primary-strong dark:text-primary',
+    iconActive: 'text-white dark:text-white',
   },
   Account: {
-    dot: 'bg-violet-400',
-    tile: 'bg-violet-500/10 group-hover:bg-violet-500/15 dark:bg-violet-400/10 dark:group-hover:bg-violet-400/20',
-    tileActive: 'bg-violet-500/15 ring-violet-500/20 dark:bg-violet-400/25 dark:ring-violet-300/30',
-    icon: 'text-violet-500 dark:text-violet-300',
-    iconActive: 'text-violet-600 dark:text-violet-100',
+    dot: 'bg-accent',
+    tile: 'bg-accent/10 group-hover:bg-accent/15 dark:bg-accent/10 dark:group-hover:bg-accent/20',
+    tileActive: 'bg-white/20 ring-white/30 dark:bg-white/20 dark:ring-white/30',
+    icon: 'text-accent dark:text-accent',
+    iconActive: 'text-white dark:text-white',
   },
 };
 
@@ -56,7 +56,7 @@ function NavLink({
         'group relative flex items-center gap-3 rounded-lg py-1.5 text-[13px] transition-colors duration-200',
         collapsed ? 'justify-center px-2' : 'pl-2 pr-2.5',
         active
-          ? 'bg-sidebar-active font-semibold text-sky-600 dark:text-sky-300'
+          ? 'bg-sidebar-active font-semibold text-white'
           : 'font-medium text-sidebar-ink-muted hover:bg-sidebar-hover hover:text-sidebar-ink'
       )}
     >
@@ -64,7 +64,7 @@ function NavLink({
       {!collapsed && (
         <span
           className={cn(
-            'absolute inset-y-2 -left-3 w-[3px] rounded-r-full bg-linear-to-b from-cyan-400 to-sky-500 transition-opacity duration-200',
+            'absolute inset-y-2 -left-3 w-[3px] rounded-r-full bg-linear-to-b from-primary to-primary-strong transition-opacity duration-200',
             active ? 'opacity-100' : 'opacity-0'
           )}
           aria-hidden
@@ -77,7 +77,7 @@ function NavLink({
         )}
       >
         <Icon
-          className={cn('size-[15px] transition-colors duration-200', active ? tone.iconActive : cn(tone.icon, 'opacity-90 group-hover:opacity-100'))}
+          className={cn('size-[15px] transition-colors duration-200', active ? tone.iconActive : tone.icon)}
           aria-hidden
         />
       </span>
@@ -108,7 +108,7 @@ export function SidebarNav({
         return (
           <div key={group.label} className="mb-5 last:mb-0">
             {!collapsed ? (
-              <p className="flex items-center gap-2 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-ink-subtle">
+              <p className="flex items-center gap-2 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-ink">
                 <span className={cn('size-1.5 rounded-full opacity-80', tone.dot)} aria-hidden />
                 {group.label}
               </p>

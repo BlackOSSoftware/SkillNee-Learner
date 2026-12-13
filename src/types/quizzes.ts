@@ -60,12 +60,15 @@ export interface StudentQuizListItem {
   negativeMarkingEnabled: boolean;
   questionCount: number;
   availability: QuizAvailability;
+  attemptGate?: { mode: 'anytime' | 'progress_percentage' | 'course_completion'; progressPercentage: number | null };
+  requiredProgressPercentage?: number | null;
+  currentProgressPercentage?: number | null;
   status: QuizStatus;
   publishedAt: string | null;
   createdAt: string;
   myAttempts: QuizAttemptSummary;
   canStart: boolean;
-  startReason: 'start' | 'resume' | 'in_progress' | 'max_attempts' | 'not_started' | 'ended' | 'not_published';
+  startReason: 'start' | 'resume' | 'in_progress' | 'max_attempts' | 'not_started' | 'ended' | 'not_published' | 'locked_progress' | 'locked_completion';
 }
 
 export interface StudentQuizAttemptHistoryItem {

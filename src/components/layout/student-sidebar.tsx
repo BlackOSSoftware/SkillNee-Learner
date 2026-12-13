@@ -19,7 +19,7 @@ export function StudentSidebar({
   const showLabels = !collapsed || mobile;
 
   return (
-    <div className="flex h-full flex-col bg-linear-to-b from-sidebar to-sidebar-2 text-sidebar-ink">
+    <div className="flex h-full flex-col bg-canvas text-sidebar-ink">
       {/* Brand — same header style as the admin console */}
       <div
         className={cn(
@@ -36,10 +36,10 @@ export function StudentSidebar({
           <BrandMark size={36} priority />
           {showLabels && (
             <span className="leading-tight">
-              <span className="block text-[15px] font-bold tracking-tight text-sky-600 dark:text-sky-300">
+              <span className="block text-[15px] font-bold tracking-tight text-primary">
                 SkillBee
               </span>
-              <span className="block text-[11px] font-medium text-sidebar-ink-subtle">
+              <span className="block text-[11px] font-medium text-sidebar-ink-muted">
                 Student portal
               </span>
             </span>

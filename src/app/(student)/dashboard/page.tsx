@@ -254,7 +254,7 @@ export default function DashboardPage() {
             sub="total courses"
             icon={BookOpen}
             href="/my-courses"
-            accent="bg-sky-500"
+            accent="bg-primary"
             delay="animate-card-enter-1"
           />
           <StatCard
@@ -263,7 +263,7 @@ export default function DashboardPage() {
             sub="actively learning"
             icon={PlayCircle}
             href="/my-courses"
-            accent="bg-violet-500"
+            accent="bg-sky-500"
             delay="animate-card-enter-2"
           />
           <StatCard

@@ -20,7 +20,7 @@ export function StudentTopbar({ onMenu }: { onMenu: () => void }) {
   const current = findNavItem(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-1.5 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-1.5 border-b border-line bg-canvas px-3 sm:gap-3 sm:px-6">
       <button
         type="button"
         onClick={onMenu}

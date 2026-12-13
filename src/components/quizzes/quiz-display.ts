@@ -83,6 +83,10 @@ export function startReasonLabel(reason: StudentQuizListItem['startReason']): st
       return 'Availability ended';
     case 'not_published':
       return 'Not published';
+    case 'locked_progress':
+      return 'Locked — finish more course content';
+    case 'locked_completion':
+      return 'Locked — complete the course first';
     default:
       return 'Unavailable';
   }

@@ -263,6 +263,12 @@ export default function OrderDetailPage() {
                   <dd className="font-medium text-ink">{formatMinor(o.taxPaise, currency)}</dd>
                 </div>
               ) : null}
+              {(o.taxIncludedPaise ?? 0) > 0 ? (
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">GST included</dt>
+                  <dd className="font-medium text-ink">{formatMinor(o.taxIncludedPaise ?? 0, currency)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between border-t border-line pt-2.5 text-base font-bold">
                 <dt className="text-ink">Total</dt>
                 <dd className="text-ink">{formatMoney(o.totalAmount, currency)}</dd>

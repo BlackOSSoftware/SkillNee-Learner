@@ -31,7 +31,9 @@ export function useMe(enabled = true) {
     queryFn: fetchMe,
     enabled,
     staleTime: 60_000,
-    retry: false,
+    // One extra retry after axios-level retries — handles longer backend cold starts.
+    retry: 1,
+    retryDelay: 2000,
   });
 }
 

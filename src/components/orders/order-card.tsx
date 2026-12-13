@@ -103,6 +103,12 @@ export function OrderCard({ order }: { order: Order }) {
               <span className="text-ink">{formatMoney(order.taxPaise / 100, order.currency)}</span>
             </div>
           ) : null}
+          {(order.taxIncludedPaise ?? 0) > 0 ? (
+            <div className="flex justify-between">
+              <span className="text-ink-muted">GST included</span>
+              <span className="text-ink">{formatMoney((order.taxIncludedPaise ?? 0) / 100, order.currency)}</span>
+            </div>
+          ) : null}
           <div className="flex justify-between border-t border-line/60 pt-2 text-base font-bold">
             <span className="text-ink">Total</span>
             <span className="text-ink">{formatMoney(order.totalAmount, order.currency)}</span>

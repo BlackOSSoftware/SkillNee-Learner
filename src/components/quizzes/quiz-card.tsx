@@ -79,6 +79,14 @@ export function QuizCard({ quiz }: { quiz: StudentQuizListItem }) {
               : ''}
           </span>
         ) : null}
+        {quiz.startReason === 'locked_progress' && quiz.requiredProgressPercentage != null ? (
+          <span className="text-primary">
+            {quiz.currentProgressPercentage ?? 0}% / {quiz.requiredProgressPercentage}% course progress
+          </span>
+        ) : null}
+        {quiz.startReason === 'locked_completion' ? (
+          <span className="text-primary">Complete the course to unlock</span>
+        ) : null}
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-line/60 pt-4">

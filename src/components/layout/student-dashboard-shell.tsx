@@ -82,7 +82,7 @@ export function StudentDashboardShell({ children }: { children: ReactNode }) {
             className="absolute inset-0 bg-overlay"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] animate-[drawer-in_200ms_ease-out] border-r border-sidebar-line bg-sidebar shadow-pop">
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] animate-[drawer-in_200ms_ease-out] border-r border-sidebar-line bg-canvas shadow-pop">
             <StudentSidebar mobile collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
