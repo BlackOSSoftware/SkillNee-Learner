@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NAV_GROUPS, type NavGroup, type NavItem } from '@/lib/nav';
+import { useChatUnreadDot } from '@/hooks/chat/use-chat';
 import { cn } from '@/lib/cn';
 
 /** One soft accent per nav section — same visual language as the admin console. */
@@ -35,11 +36,13 @@ function NavLink({
   item,
   tone,
   collapsed,
+  showDot = false,
   onNavigate,
 }: {
   item: NavItem;
   tone: (typeof GROUP_TONE)[NavGroup['label']];
   collapsed: boolean;
+  showDot?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -72,7 +75,7 @@ function NavLink({
       )}
       <span
         className={cn(
-          'flex size-7 shrink-0 items-center justify-center rounded-md transition-all duration-200',
+          'relative flex size-7 shrink-0 items-center justify-center rounded-md transition-all duration-200',
           active ? cn('ring-1 ring-inset', tone.tileActive) : cn(tone.tile, 'motion-safe:group-hover:scale-105')
         )}
       >
@@ -80,6 +83,12 @@ function NavLink({
           className={cn('size-[15px] transition-colors duration-200', active ? tone.iconActive : tone.icon)}
           aria-hidden
         />
+        {showDot ? (
+          <span
+            className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-danger ring-2 ring-canvas"
+            aria-label="Unread messages"
+          />
+        ) : null}
       </span>
       {!collapsed && <span className="flex-1 truncate transition-transform duration-200 motion-safe:group-hover:translate-x-0.5">{item.label}</span>}
       {collapsed && (
@@ -101,6 +110,7 @@ export function SidebarNav({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  const chatUnread = useChatUnreadDot();
   return (
     <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-6 pt-4" aria-label="Student navigation">
       {NAV_GROUPS.map((group) => {
@@ -118,7 +128,13 @@ export function SidebarNav({
             <ul className="space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <NavLink item={item} tone={tone} collapsed={collapsed} onNavigate={onNavigate} />
+                  <NavLink
+                    item={item}
+                    tone={tone}
+                    collapsed={collapsed}
+                    showDot={item.href === '/chat' && chatUnread}
+                    onNavigate={onNavigate}
+                  />
                 </li>
               ))}
             </ul>

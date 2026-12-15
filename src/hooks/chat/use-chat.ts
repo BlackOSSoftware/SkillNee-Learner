@@ -42,6 +42,39 @@ export function useChatList() {
   return query;
 }
 
+/**
+ * Global "unread chat" flag for the sidebar dot — works on every page,
+ * not just /chat. Refetches the chat list whenever a conversation update
+ * arrives over the socket (new message, read receipt, etc.).
+ */
+export function useChatUnreadDot(): boolean {
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: [...chatKeys.all, 'unread-dot'],
+    queryFn: async () => {
+      const res = await chatService.listMyChats();
+      const courseUnread = res.items.reduce((sum, i) => sum + (i.unreadCount || 0), 0);
+      return courseUnread + (res.general?.unreadCount || 0);
+    },
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    const socket = acquireChatSocket();
+    const onConversation = () => {
+      void queryClient.invalidateQueries({ queryKey: [...chatKeys.all, 'unread-dot'] });
+    };
+    socket.on('chat:conversation', onConversation);
+    return () => {
+      socket.off('chat:conversation', onConversation);
+      releaseChatSocket();
+    };
+  }, [queryClient]);
+
+  return (query.data ?? 0) > 0;
+}
+
 export interface OptimisticMessage extends ChatMessage {
   pending?: boolean;
   failed?: boolean;
