@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { StudentSidebar } from './student-sidebar';
 import { StudentTopbar } from './student-topbar';
 import { cn } from '@/lib/cn';
@@ -16,6 +17,7 @@ const COLLAPSED_WIDTH = 'lg:pl-20';
 export function StudentDashboardShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   // Restore persisted preference after mount (avoids hydration mismatch).
   // localStorage is an external system — read it inside a callback, not sync in the effect body.
@@ -74,19 +76,31 @@ export function StudentDashboardShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            className="absolute inset-0 bg-overlay"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] animate-[drawer-in_200ms_ease-out] border-r border-sidebar-line bg-canvas shadow-pop">
-            <StudentSidebar mobile collapsed={false} onNavigate={() => setMobileOpen(false)} />
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+            <motion.button
+              type="button"
+              aria-label="Close navigation menu"
+              className="absolute inset-0 bg-overlay"
+              onClick={() => setMobileOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            />
+            <motion.aside
+              className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-sidebar-line bg-canvas shadow-pop"
+              initial={reduceMotion ? false : { x: -280 }}
+              animate={{ x: 0 }}
+              exit={reduceMotion ? undefined : { x: -280 }}
+              transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <StudentSidebar mobile collapsed={false} onNavigate={() => setMobileOpen(false)} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Content column */}
       <div

@@ -39,6 +39,11 @@ export function StudentTopbar({ onMenu }: { onMenu: () => void }) {
       </Link>
 
       <div className="min-w-0 flex-1">
+        <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-xs text-ink-subtle sm:flex">
+          <span className="font-medium">SkillBee</span>
+          <span aria-hidden>/</span>
+          <span className="font-medium text-ink">{current?.label ?? 'Dashboard'}</span>
+        </nav>
         <h1 className="truncate text-base font-semibold tracking-tight text-ink">
           {current?.label ?? 'Dashboard'}
         </h1>

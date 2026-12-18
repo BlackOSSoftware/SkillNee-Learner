@@ -34,7 +34,7 @@ function formatDate(iso?: string | null): string | null {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function EnrolledCourseCard({ course, index = 0 }: { course: MyCourse; index?: number }) {
+export function EnrolledCourseCard({ course }: { course: MyCourse }) {
   const pct = Math.round(course.progressPercentage || 0);
   const status = statusStyle(course.enrollmentStatus);
   const completion = course.courseCompletionStatus;
@@ -48,8 +48,7 @@ export function EnrolledCourseCard({ course, index = 0 }: { course: MyCourse; in
   return (
     <article
       className={cn(
-        'animate-card-enter group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-pop',
-        `animate-card-enter-${Math.min(index + 1, 4)}`
+        'group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-pop'
       )}
     >
       {/* Thumbnail */}
@@ -63,7 +62,7 @@ export function EnrolledCourseCard({ course, index = 0 }: { course: MyCourse; in
             loading="lazy"
           />
         ) : (
-          <span className="flex size-full items-center justify-center bg-linear-to-br from-primary/15 to-primary/5 text-primary">
+          <span className="flex size-full items-center justify-center bg-linear-to-br from-primary/15 to-powder text-primary">
             <BookOpen className="size-8 opacity-50" aria-hidden />
           </span>
         )}

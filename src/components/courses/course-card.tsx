@@ -45,7 +45,7 @@ export function CourseCardView({ course }: { course: CourseCard }) {
   const hasRating = (rating?.approvedReviewCount ?? 0) > 0;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-shadow duration-200 hover:shadow-pop">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-shadow duration-200 hover:shadow-pop">
       {/* Thumbnail */}
       <Link href={`/courses/${course.slug}`} className="relative block aspect-video overflow-hidden bg-surface-2">
         {course.thumbnail?.secureUrl ? (
@@ -88,9 +88,9 @@ export function CourseCardView({ course }: { course: CourseCard }) {
           </h3>
         </Link>
 
-        {course.shortDescription ? (
-          <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted">{course.shortDescription}</p>
-        ) : null}
+        <p className="line-clamp-2 min-h-[2.6em] text-xs leading-relaxed text-ink-muted">
+          {course.shortDescription ?? ' '}
+        </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-1">
           <div className="min-w-0">

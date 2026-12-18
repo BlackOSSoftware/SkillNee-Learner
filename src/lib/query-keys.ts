@@ -37,6 +37,7 @@ export const queryKeys = {
     lesson: (lessonId: string) => ['learning', 'lesson', lessonId] as const,
     attachments: (lessonId: string) => ['learning', 'attachments', lessonId] as const,
     playback: (lessonId: string) => ['learning', 'playback', lessonId] as const,
+    liveSession: (lessonId: string) => ['learning', 'live-session', lessonId] as const,
   },
   assignments: {
     all: ['assignments'] as const,

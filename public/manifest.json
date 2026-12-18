@@ -1,0 +1,17 @@
+{
+  "name": "SkillBee Student",
+  "short_name": "SkillBee",
+  "description": "SkillBee student dashboard",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8DB9F0",
+  "icons": [
+    {
+      "src": "/brand/skillbee-mark.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

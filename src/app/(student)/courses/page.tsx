@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { CourseCardSkeleton, EmptyState, ErrorState } from '@/components/commerce/state-views';
 import { CourseCardView } from '@/components/courses/course-card';
-import { useCourseCategories, useCourses, useFeaturedCourses } from '@/hooks/courses/use-courses';
+import { FadeIn, Stagger, StaggerItem } from '@/components/motion/motion';
+import { PageHeader } from '@/components/ui/page-header';
+import { useCourseCategories, useCourses } from '@/hooks/courses/use-courses';
 import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/lib/cn';
 import type { CourseLevel, PricingType } from '@/types/courses';
@@ -53,12 +55,10 @@ export default function CoursesPage() {
   });
 
   const categoriesQuery = useCourseCategories();
-  const featuredQuery = useFeaturedCourses(!filtersActive);
 
   const categories = categoriesQuery.data ?? [];
   const courses = coursesQuery.data?.courses ?? [];
   const pagination = coursesQuery.data?.pagination;
-  const featured = useMemo(() => featuredQuery.data ?? [], [featuredQuery.data]);
 
   const hasActiveFilters = Boolean(search || categoryId || level || language || pricingType);
 
@@ -71,21 +71,19 @@ export default function CoursesPage() {
     setPage(1);
   };
 
-  const featuredIds = useMemo(() => new Set(featured.map((c) => c.id)), [featured]);
-  const gridCourses = filtersActive ? courses : courses.filter((c) => !featuredIds.has(c.id));
+  const gridCourses = courses;
 
   return (
     <div className="mx-auto max-w-7xl">
-      {/* Heading */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-ink">Explore Courses</h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          Browse the SkillBee catalog and find the right course for you.
-        </p>
-      </div>
+      <FadeIn>
+        <PageHeader
+          title="Explore Courses"
+          description="Browse the SkillBee catalog and find the right course for you."
+        />
+      </FadeIn>
 
       {/* Filters — search and filters on top, courses below */}
-      <div className="mb-6 rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <FadeIn delay={0.05} className="mb-6 rounded-2xl border border-line bg-surface p-4 shadow-card">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
@@ -172,7 +170,7 @@ export default function CoursesPage() {
             ) : null}
           </div>
         </div>
-      </div>
+      </FadeIn>
 
       {/* Results — courses below the filters */}
       {coursesQuery.isPending ? (
@@ -214,11 +212,13 @@ export default function CoursesPage() {
           <p className="mb-4 text-xs text-ink-subtle">
             {pagination ? `${pagination.total} course${pagination.total === 1 ? '' : 's'}` : ''}
           </p>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {gridCourses.map((course) => (
-              <CourseCardView key={course.id} course={course} />
+              <StaggerItem key={course.id} className="h-full">
+                <CourseCardView course={course} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
 
           {pagination && pagination.totalPages > 1 ? (
             <div className="mt-8 flex items-center justify-center gap-2">
@@ -245,20 +245,6 @@ export default function CoursesPage() {
           ) : null}
         </>
       )}
-
-      {/* Featured rail — below the course grid, only on the unfiltered view */}
-      {!filtersActive && featured.length > 0 ? (
-        <section className="mt-12">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-ink">Featured courses</h3>
-          </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {featured.slice(0, 4).map((course) => (
-              <CourseCardView key={course.id} course={course} />
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       {/* Category chips */}
       {categories.length > 0 && !filtersActive ? (

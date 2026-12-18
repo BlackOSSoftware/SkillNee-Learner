@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { StudentDashboardShell } from '@/components/layout/student-dashboard-shell';
+import { FcmRegistrar } from '@/components/notifications/fcm-registrar';
 import { NotificationToastProvider } from '@/components/notifications/notification-toast-provider';
 import { useAuth } from '@/providers/auth-provider';
 
@@ -34,6 +35,7 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
 
   return (
     <NotificationToastProvider>
+      <FcmRegistrar />
       <StudentDashboardShell>{children}</StudentDashboardShell>
     </NotificationToastProvider>
   );

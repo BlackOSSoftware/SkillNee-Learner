@@ -6,7 +6,10 @@ import type {
   LearningCurriculum,
   LearningLesson,
   LessonAttachment,
+  LiveScheduleSession,
   PlaybackAuth,
+  RecordingPlayback,
+  StudentLiveSession,
 } from '@/types/learning';
 
 /** Authenticated learning APIs — enrollment-gated, backend enforces access. */
@@ -55,6 +58,37 @@ export async function listLessonAttachments(lessonId: string): Promise<LessonAtt
     `/learning/lessons/${encodeURIComponent(lessonId)}/attachments`
   );
   return res.data.data.attachments;
+}
+
+/** Join-authorized live session state — returns joinUrl only when allowed. */
+export async function getLiveSession(lessonId: string): Promise<StudentLiveSession> {
+  const res = await apiClient.get<ApiEnvelope<StudentLiveSession>>(
+    `/learning/lessons/${encodeURIComponent(lessonId)}/live-session`
+  );
+  return res.data.data;
+}
+
+/** Fresh short-lived recording playback URL (enrollment-gated). */
+export async function getRecordingPlayback(recordingId: string): Promise<RecordingPlayback> {
+  const res = await apiClient.get<ApiEnvelope<RecordingPlayback>>(
+    `/learning/live-recordings/${encodeURIComponent(recordingId)}/playback`
+  );
+  return res.data.data;
+}
+
+/** Student calendar feed — live sessions across enrolled courses in a date range. */
+export async function getLiveSchedule(params?: {
+  from?: string;
+  to?: string;
+}): Promise<LiveScheduleSession[]> {
+  const query = new URLSearchParams();
+  if (params?.from) query.set('from', params.from);
+  if (params?.to) query.set('to', params.to);
+  const qs = query.toString();
+  const res = await apiClient.get<ApiEnvelope<{ sessions: LiveScheduleSession[] }>>(
+    `/learning/schedule${qs ? `?${qs}` : ''}`
+  );
+  return res.data.data.sessions;
 }
 
 export async function completeLesson(

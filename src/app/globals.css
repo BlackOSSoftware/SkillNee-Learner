@@ -3,82 +3,86 @@
 /* Class-based dark mode: `.dark` on <html> (set before paint by the theme script). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light: SkillBee brand palette — Powder Blue primary, soft lavender surfaces, warm peach accent. */
+/* Light: premium EdTech identity — Deep Royal Blue primary, Powder Blue accents, cool neutral canvas. */
 :root {
   color-scheme: light;
-  --canvas: #f8fafc;
+  --canvas: #f4f6fb;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --line: #e2e8f0;
-  --sidebar: #f1f5f9;
-  --sidebar-2: #e2e8f0;
-  --sidebar-line: #e2e8f0;
-  --sidebar-hover: rgb(37 99 235 / 0.12);
-  --sidebar-active: #2563eb;
-  --sidebar-ink: #111827;
-  --sidebar-ink-muted: #1f2937;
-  --sidebar-ink-subtle: #374151;
+  --surface-2: #eef2f9;
+  --line: #e4e9f2;
+  --sidebar: #ffffff;
+  --sidebar-2: #eef2f9;
+  --sidebar-line: #e6ebf4;
+  --sidebar-hover: rgb(30 64 175 / 0.07);
+  --sidebar-active: #1e40af;
+  --sidebar-ink: #0f1c3f;
+  --sidebar-ink-muted: #33415e;
+  --sidebar-ink-subtle: #4d5b78;
   --field: #ffffff;
-  --field-border: #e2e8f0;
-  --field-border-hover: #cbd5e1;
-  --ink: #111827;
-  --ink-muted: #1f2937;
-  --ink-subtle: #374151;
-  --primary: #2563eb;
-  --primary-strong: #1d4ed8;
-  --primary-hover: #1e40af;
+  --field-border: #dfe5f0;
+  --field-border-hover: #c3cde0;
+  --ink: #0f1c3f;
+  --ink-muted: #33415e;
+  --ink-subtle: #4d5b78;
+  --primary: #1e40af;
+  --primary-strong: #1e3a8a;
+  --primary-hover: #1e3a8a;
   --primary-fg: #ffffff;
-  --brand: #2563eb;
+  --brand: #1e40af;
   --brand-soft: #3b82f6;
+  --powder: #dbe7fb;
+  --powder-strong: #bcd2f7;
   --accent: #f5b69e;
   --success: #0e6b45;
   --warning: #7a5200;
   --danger: #9e2b40;
   --info: #3d5a99;
-  --navy: #1c2340;
-  --navy-2: #252c52;
-  --overlay: rgb(27 32 55 / 0.45);
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 10px 26px -12px rgb(15 23 42 / 0.12);
-  --shadow-pop: 0 16px 36px -12px rgb(15 23 42 / 0.2), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --navy: #0f1c3f;
+  --navy-2: #1a2a55;
+  --overlay: rgb(15 28 63 / 0.45);
+  --shadow-card: 0 1px 2px rgb(15 28 63 / 0.05), 0 10px 26px -14px rgb(15 28 63 / 0.12);
+  --shadow-pop: 0 16px 36px -12px rgb(15 28 63 / 0.22), 0 2px 6px -2px rgb(15 28 63 / 0.08);
 }
 
-/* Dark: SkillBee brand palette on deep indigo surfaces — Powder Blue stays the interaction color. */
+/* Dark: deep navy surfaces with royal-blue interaction color. */
 .dark {
   color-scheme: dark;
-  --canvas: #0f172a;
-  --surface: #1e293b;
-  --surface-2: #334155;
-  --line: #334155;
-  --sidebar: #0f172a;
-  --sidebar-2: #1e293b;
-  --sidebar-line: #334155;
-  --sidebar-hover: rgb(59 130 246 / 0.15);
-  --sidebar-active: #1e40af;
-  --sidebar-ink: #f8fafc;
-  --sidebar-ink-muted: #e2e8f0;
-  --sidebar-ink-subtle: #cbd5e1;
-  --field: #1e293b;
-  --field-border: #334155;
-  --field-border-hover: #475569;
-  --ink: #f1f5f9;
-  --ink-muted: #e2e8f0;
-  --ink-subtle: #cbd5e1;
-  --primary: #3b82f6;
-  --primary-strong: #60a5fa;
-  --primary-hover: #93c5fd;
+  --canvas: #0a1122;
+  --surface: #101a33;
+  --surface-2: #18233f;
+  --line: #22304f;
+  --sidebar: #0d1526;
+  --sidebar-2: #14203a;
+  --sidebar-line: #22304f;
+  --sidebar-hover: rgb(96 140 255 / 0.12);
+  --sidebar-active: #3b6ef0;
+  --sidebar-ink: #eef2fb;
+  --sidebar-ink-muted: #c3cde4;
+  --sidebar-ink-subtle: #9aa8c7;
+  --field: #101a33;
+  --field-border: #22304f;
+  --field-border-hover: #2e3f63;
+  --ink: #eef2fb;
+  --ink-muted: #c3cde4;
+  --ink-subtle: #9aa8c7;
+  --primary: #5b8def;
+  --primary-strong: #7ba3f5;
+  --primary-hover: #93b6f8;
   --primary-fg: #ffffff;
-  --brand: #3b82f6;
-  --brand-soft: #60a5fa;
+  --brand: #5b8def;
+  --brand-soft: #7ba3f5;
+  --powder: #1c2c52;
+  --powder-strong: #2a3d68;
   --accent: #f5b69e;
   --success: #5fce9a;
   --warning: #e8b96e;
   --danger: #ef8b98;
   --info: #85b5f2;
-  --navy: #0a0d1a;
-  --navy-2: #11152a;
-  --overlay: rgb(4 6 12 / 0.6);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 26px -12px rgb(0 0 0 / 0.5);
-  --shadow-pop: 0 16px 36px -12px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --navy: #060b18;
+  --navy-2: #0d1526;
+  --overlay: rgb(3 6 14 / 0.65);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 26px -12px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 16px 36px -12px rgb(0 0 0 / 0.65), 0 2px 6px -2px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
@@ -108,6 +112,8 @@
   --color-primary-fg: var(--primary-fg);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-powder: var(--powder);
+  --color-powder-strong: var(--powder-strong);
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-warning: var(--warning);

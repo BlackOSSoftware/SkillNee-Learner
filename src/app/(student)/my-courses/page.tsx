@@ -5,6 +5,8 @@ import { useMemo, useState } from 'react';
 import { BookOpen, GraduationCap, Search } from 'lucide-react';
 import { CourseFilters } from '@/components/learning/course-filters';
 import { EnrolledCourseCard } from '@/components/learning/enrolled-course-card';
+import { FadeIn, Stagger, StaggerItem } from '@/components/motion/motion';
+import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState, ErrorState, Skeleton } from '@/components/commerce/state-views';
 import { useMyCourses } from '@/hooks/enrollment/use-enrollment';
 import { useAuth } from '@/providers/auth-provider';
@@ -73,24 +75,16 @@ export default function MyCoursesPage() {
   const noMatches = !coursesQuery.isPending && courses.length > 0 && filtered.length === 0;
 
   return (
-    <div className="mx-auto max-w-7xl animate-page-enter">
-      {/* Header */}
-      <div className="animate-card-enter mb-8">
-        <div className="flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <GraduationCap className="size-5" aria-hidden />
-          </span>
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-ink">My Courses</h2>
-            <p className="mt-0.5 text-sm text-ink-muted">
-              Continue learning, track your progress, and manage your enrolled courses.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl">
+      <FadeIn>
+        <PageHeader
+          title="My Courses"
+          description="Continue learning, track your progress, and manage your enrolled courses."
+        />
+      </FadeIn>
 
       {/* Filters + search */}
-      <div className="animate-card-enter animate-card-enter-1 mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <FadeIn delay={0.05} className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <CourseFilters value={filter} onChange={setFilter} />
         <div className="relative lg:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
@@ -103,7 +97,7 @@ export default function MyCoursesPage() {
             aria-label="Search enrolled courses"
           />
         </div>
-      </div>
+      </FadeIn>
 
       {/* Content */}
       {coursesQuery.isPending ? (
@@ -158,11 +152,13 @@ export default function MyCoursesPage() {
             Showing {filtered.length} {filtered.length === 1 ? 'course' : 'courses'}
             {filter !== 'all' ? ` · ${FILTER_LABELS[filter]}` : ''}
           </p>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((course, i) => (
-              <EnrolledCourseCard key={course.enrollmentId} course={course} index={i} />
+          <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((course) => (
+              <StaggerItem key={course.enrollmentId}>
+                <EnrolledCourseCard course={course} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </>
       )}
     </div>

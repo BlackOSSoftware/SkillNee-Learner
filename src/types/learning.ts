@@ -59,6 +59,77 @@ export interface LessonLiveSession {
   endsAt?: string;
   timezone?: string;
   instructions?: string;
+  dayNumber?: number | null;
+  durationMinutes?: number | null;
+  joinWindowMinutes?: number | null;
+  zoomMeetingStatus?: 'none' | 'scheduled' | 'creating' | 'ready' | 'live' | 'ended' | 'cancelled' | 'failed';
+  recordingStatus?: 'not_started' | 'processing' | 'available' | 'failed';
+  recordingAvailableAt?: string | null;
+  hasZoomMeeting?: boolean;
+}
+
+/** GET /learning/lessons/:id/live-session — join-authorized payload. */
+export type LiveSessionState =
+  | 'scheduled'
+  | 'preparing'
+  | 'joinable'
+  | 'live'
+  | 'ended'
+  | 'cancelled'
+  | 'failed';
+
+export interface StudentLiveSession {
+  lessonId: string;
+  courseId: string;
+  title: string;
+  dayNumber: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  timezone: string;
+  durationMinutes: number | null;
+  instructions: string;
+  state: LiveSessionState;
+  joinOpensAt: string | null;
+  joinClosesAt: string | null;
+  canJoin: boolean;
+  joinUrl: string | null;
+  meetingId: string | null;
+  recording: {
+    status: 'not_started' | 'processing' | 'available' | 'failed';
+    availableAt: string | null;
+    recordingId: string | null;
+  };
+}
+
+/** GET /learning/schedule — one live session in the student calendar feed. */
+export interface LiveScheduleSession {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  courseSlug: string;
+  title: string;
+  dayNumber: number | null;
+  startsAt: string;
+  endsAt: string | null;
+  timezone: string;
+  durationMinutes: number | null;
+  state: LiveSessionState;
+  joinOpensAt: string | null;
+  joinClosesAt: string | null;
+  canJoin: boolean;
+  joinUrl: string | null;
+  recordingStatus: 'not_started' | 'processing' | 'available' | 'failed';
+}
+
+/** GET /learning/live-recordings/:id/playback — fresh short-lived URL. */
+export interface RecordingPlayback {
+  recordingId: string;
+  lessonId: string;
+  title: string;
+  playbackUrl: string;
+  expiresNote: string;
+  durationSeconds: number;
+  fileType: string;
 }
 
 export interface LessonResourceContent {
