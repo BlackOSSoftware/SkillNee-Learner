@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BadgeCheck,
   CreditCard,
@@ -16,7 +16,7 @@ import {
 import { CouponSection, type AppliedCoupon } from '@/components/commerce/coupon-section';
 import { EmptyState, ErrorState, Skeleton } from '@/components/commerce/state-views';
 import { useCart } from '@/hooks/cart/use-cart';
-import { useCheckout } from '@/hooks/checkout/use-checkout';
+import { useBillingProfile, useCheckout } from '@/hooks/checkout/use-checkout';
 import {
   useAvailableGateways,
   useCreatePayPalOrder,
@@ -90,9 +90,23 @@ export default function CheckoutPage() {
 
   const cartQuery = useCart(status === 'authenticated');
   const checkout = useCheckout();
+  const savedBilling = useBillingProfile(status === 'authenticated');
 
   const [billing, setBilling] = useState<BillingDetails>({});
   const [billingTouched, setBillingTouched] = useState(false);
+
+  // Prefill from the details saved at the last checkout; never overwrite edits.
+  useEffect(() => {
+    const saved = savedBilling.data;
+    if (!saved || billingTouched) return;
+    setBilling((b) => {
+      const next = { ...b };
+      for (const [key, value] of Object.entries(saved) as [keyof BillingDetails, string | undefined][]) {
+        if (value && !next[key]) next[key] = value;
+      }
+      return next;
+    });
+  }, [savedBilling.data, billingTouched]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [phase, setPhase] = useState<PaymentPhase>({ kind: 'idle' });
   const [selectedGateway, setSelectedGateway] = useState<string | null>(null);
@@ -576,7 +590,9 @@ export default function CheckoutPage() {
                 </div>
                 {!billingTouched ? (
                   <p className="mt-3 text-xs text-ink-subtle">
-                    Prefilled from your profile. You can update any field before placing the order.
+                    {savedBilling.data
+                      ? 'Prefilled from your last checkout. You can update any field before placing the order.'
+                      : 'Prefilled from your profile. You can update any field before placing the order.'}
                   </p>
                 ) : null}
               </section>

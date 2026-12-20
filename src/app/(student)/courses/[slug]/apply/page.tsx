@@ -6,13 +6,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { FormField } from '@/components/auth/form-field';
 import { ErrorState, Skeleton } from '@/components/commerce/state-views';
-import { useCourseDetail } from '@/hooks/courses/use-courses';
+import { useCourseDetail, useCourses } from '@/hooks/courses/use-courses';
 import { useSubmitLiveApplication } from '@/hooks/liveApplications/use-live-applications';
 import { useAuth } from '@/providers/auth-provider';
 import { useToast } from '@/providers/toast-provider';
 import { normalizeApiError } from '@/lib/api-error';
 import {
-  LIVE_COURSE_INTERESTS,
   LIVE_COURSE_REFERRAL_SOURCES,
   type LiveCourseApplication,
 } from '@/types/liveApplications';
@@ -67,6 +66,8 @@ export default function LiveCourseApplyPage() {
   const slug = params?.slug ?? '';
   const courseQuery = useCourseDetail(slug);
   const course = courseQuery.data;
+  const liveCoursesQuery = useCourses({ courseType: 'LIVE_SESSION', limit: 100 });
+  const liveCourses = liveCoursesQuery.data?.courses ?? [];
   const { user } = useAuth();
   const toast = useToast();
   const submitMutation = useSubmitLiveApplication();
@@ -86,6 +87,12 @@ export default function LiveCourseApplyPage() {
     }));
   }, [user]);
 
+  // Preselect the course the student came from; they can still pick another.
+  useEffect(() => {
+    if (!course) return;
+    setForm((prev) => (prev.courseInterested ? prev : { ...prev, courseInterested: course.id }));
+  }, [course]);
+
   const set = (key: keyof FormState) => (value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -103,8 +110,7 @@ export default function LiveCourseApplyPage() {
         whatsappNumber: form.whatsappNumber.trim(),
         currentCompany: form.currentCompany.trim(),
         currentCity: form.currentCity.trim(),
-        courseInterested: form.courseInterested,
-        liveCourse: course.id,
+        liveCourse: form.courseInterested,
         referralSource: form.referralSource,
         comment: form.comment.trim(),
       });
@@ -296,8 +302,11 @@ export default function LiveCourseApplyPage() {
               className={selectClass}
             >
               <option value="">Select a course…</option>
-              {LIVE_COURSE_INTERESTS.map((option) => (
-                <option key={option} value={option}>{option}</option>
+              {course && !liveCourses.some((c) => c.id === course.id) ? (
+                <option value={course.id}>{course.title}</option>
+              ) : null}
+              {liveCourses.map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </select>
             {fieldErrors.courseInterested ? (

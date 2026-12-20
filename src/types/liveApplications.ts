@@ -36,7 +36,7 @@ export interface SubmitLiveApplicationInput {
   whatsappNumber: string;
   currentCompany: string;
   currentCity: string;
-  courseInterested: string;
+  courseInterested?: string;
   liveCourse: string;
   referralSource: string;
   comment?: string;

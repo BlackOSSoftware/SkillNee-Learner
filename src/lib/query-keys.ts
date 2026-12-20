@@ -16,6 +16,7 @@ export const queryKeys = {
   },
   checkout: {
     order: (orderId: string) => ['checkout', 'order', orderId] as const,
+    billingProfile: ['checkout', 'billing-profile'] as const,
   },
   coupons: {
     validate: ['coupons', 'validate'] as const,
