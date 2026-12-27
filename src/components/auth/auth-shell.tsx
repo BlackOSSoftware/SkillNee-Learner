@@ -1,108 +1,118 @@
 'use client';
 
 import Image from 'next/image';
-import { GraduationCap, Moon, Sun } from 'lucide-react';
+import { Moon, ShieldCheck, Sun, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { BrandMark, BrandWordmark } from '@/components/brand/brand-logo';
 import { useTheme } from '@/providers/theme-provider';
 
-function BrandMark({ dark = false }: { dark?: boolean }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-fg">
-        <GraduationCap className="size-5" aria-hidden />
-      </span>
-      <span
-        className={`text-lg font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink'}`}
-      >
-        SkillBee
-      </span>
-    </div>
-  );
-}
-
-function ThemeToggle() {
+function ThemeToggle({ onDark = false }: { onDark?: boolean }) {
   const { theme, toggleTheme } = useTheme();
   return (
     <button
       type="button"
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="rounded-lg border border-line bg-surface p-2 text-ink-muted transition-colors hover:text-ink"
+      className={
+        onDark
+          ? 'inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/16'
+          : 'inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-card transition hover:text-ink'
+      }
     >
       {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
   );
 }
 
+const HIGHLIGHTS = [
+  { icon: TrendingUp, title: 'Track progress', text: 'See lessons, quizzes and live classes in one place.' },
+  { icon: ShieldCheck, title: 'Secure access', text: 'Your courses stay available only to your account.' },
+];
+
 /**
- * Split-screen authentication shell.
- * - ≥1024px: left branded visual panel + right form.
- * - 768–1023px: compact banner + form on canvas.
- * - <768px: immersive full-screen hero background with a centered glass card.
+ * Premium authentication shell.
+ * Desktop: branded visual panel + form card.
+ * 320px and up: stacked brand header, compact card, no horizontal overflow.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-canvas lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Immersive hero background — mobile only (<768px) */}
-      <div className="absolute inset-0 md:hidden" aria-hidden="true">
-        <Image
-          src="/auth-hero.svg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0b1f33]/60 via-[#0b1f33]/45 to-[#0b1f33]/85" />
+    <div className="relative min-h-dvh overflow-x-hidden bg-canvas lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+      <div className="pointer-events-none absolute inset-0 lg:hidden" aria-hidden="true">
+        <Image src="/auth-hero.svg" alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,16,36,0.55)_0%,rgba(8,16,36,0.78)_48%,rgba(8,16,36,0.94)_100%)]" />
       </div>
 
-      {/* Visual / branding panel — tablet & desktop banner, full panel on lg */}
-      <aside className="relative hidden h-56 flex-col justify-between overflow-hidden p-6 sm:h-64 md:flex lg:h-auto lg:p-10">
+      <aside className="relative hidden overflow-hidden lg:flex lg:min-h-dvh lg:flex-col lg:justify-between lg:p-10 xl:p-14">
         <Image
           src="/auth-hero.svg"
           alt=""
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="55vw"
           className="object-cover"
         />
-        {/* Readability overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b1f33]/90 via-[#0b1f33]/35 to-[#0b1f33]/10" />
+        <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(8,16,36,0.28)_0%,rgba(8,16,36,0.55)_42%,rgba(8,16,36,0.92)_100%)]" />
+        <div className="absolute -left-16 top-24 size-64 rounded-full bg-[#5b8def]/20 blur-3xl" aria-hidden />
+        <div className="absolute -right-10 bottom-16 size-72 rounded-full bg-[#f5b69e]/15 blur-3xl" aria-hidden />
 
-        <div className="relative flex items-center justify-between">
-          <BrandMark dark />
-          <span className="hidden text-xs font-medium uppercase tracking-widest text-white/60 lg:block">
-            Student Console
-          </span>
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandMark size={40} priority />
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold tracking-tight text-white">SkillBee</p>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">Student Console</p>
+            </div>
+          </div>
         </div>
 
-        <div className="relative hidden max-w-md lg:block">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
-            Your Learning Journey Starts Here
+        <div className="relative max-w-lg">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f5b69e]">Learning workspace</p>
+          <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight text-white xl:text-5xl">
+            Your learning journey starts here
           </h1>
-          <p className="mt-4 text-sm leading-6 text-white/75 xl:text-base">
-            Access your courses, track your progress, and build the skills that move your future
-            forward.
+          <p className="mt-4 max-w-md text-base leading-7 text-white/75">
+            Access your courses, track progress, and join live classes from one calm student workspace.
           </p>
+          <div className="mt-8 grid gap-3">
+            {HIGHLIGHTS.map((item) => (
+              <div key={item.title} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/8 px-4 py-3 backdrop-blur-md">
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                  <item.icon className="size-4" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-white">{item.title}</p>
+                  <p className="mt-0.5 text-sm leading-5 text-white/70">{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </aside>
 
-      {/* Form panel */}
-      <main className="relative z-10 flex min-h-screen flex-1 flex-col px-5 py-6 sm:px-8 md:min-h-0 md:bg-canvas md:px-10 md:py-10 lg:items-center lg:justify-center lg:px-16">
-        {/* Mobile top bar: brand + theme toggle floating over hero */}
-        <div className="flex items-center justify-between md:hidden">
-          <BrandMark dark />
-          <ThemeToggle />
+      <main className="relative z-10 flex min-h-dvh flex-col px-3 py-4 min-[360px]:px-4 sm:px-6 lg:items-center lg:justify-center lg:bg-canvas lg:px-10 lg:py-10">
+        <div className="flex items-center justify-between gap-3 lg:absolute lg:right-8 lg:top-6">
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+            <BrandMark size={32} priority className="rounded-lg" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">SkillBee</p>
+              <p className="truncate text-[11px] text-white/70">Student console</p>
+            </div>
+          </div>
+          <div className="ml-auto">
+            <span className="lg:hidden">
+              <ThemeToggle onDark />
+            </span>
+            <span className="hidden lg:inline-flex">
+              <ThemeToggle />
+            </span>
+          </div>
         </div>
 
-        {/* Desktop/tablet theme toggle */}
-        <div className="absolute right-5 top-5 hidden md:block lg:right-10 lg:top-8">
-          <ThemeToggle />
-        </div>
-
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 md:py-0">
-          {/* Glass card on mobile, plain column on md+ */}
-          <div className="rounded-3xl border border-white/10 bg-surface/90 p-6 shadow-pop backdrop-blur-xl sm:p-8 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+        <div className="mx-auto flex w-full max-w-[26.5rem] flex-1 flex-col justify-center py-5 sm:py-8 lg:py-0">
+          <div className="hidden lg:mb-6 lg:block">
+            <BrandWordmark height={42} priority />
+          </div>
+          <div className="rounded-[1.35rem] border border-white/12 bg-surface/92 p-4 shadow-pop backdrop-blur-xl min-[360px]:rounded-[1.6rem] min-[360px]:p-5 sm:p-7 lg:border-line lg:bg-surface lg:p-8 lg:shadow-card lg:backdrop-blur-none">
             {children}
           </div>
         </div>

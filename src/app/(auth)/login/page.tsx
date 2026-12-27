@@ -59,7 +59,7 @@ export default function LoginPage() {
 
       <FormAlert error={roleError ?? loginMutation.error} className="mb-5" />
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4 sm:gap-5">
         <FormField
           label="Email"
           name="email"
@@ -88,7 +88,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loginMutation.isPending}
-          className="flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-fg shadow-[0_12px_24px_-14px_rgb(30_64_175_/_0.9)] transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
         </button>

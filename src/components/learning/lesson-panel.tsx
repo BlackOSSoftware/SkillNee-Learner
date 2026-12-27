@@ -9,14 +9,14 @@ import {
   FileText,
   Loader2,
   Lock,
-  PlayCircle,
   Radio,
   Video,
 } from 'lucide-react';
 import { LessonAttachments } from './lesson-attachments';
 import { LessonPlayer } from './lesson-player';
+import { RecordingPlayer } from './recording-player';
 import { Skeleton } from '@/components/commerce/state-views';
-import { useLearningLesson, useLiveSession, useRecordingPlayback } from '@/hooks/learning/use-learning';
+import { useLearningLesson, useLiveSession } from '@/hooks/learning/use-learning';
 import { cn } from '@/lib/cn';
 import type { LessonCompletionStatus, LessonLiveSession, LiveSessionState } from '@/types/learning';
 
@@ -251,7 +251,6 @@ const STATE_META: Record<LiveSessionState, { label: string; cls: string }> = {
 
 function LiveSessionCard({ lessonId, fallback }: { lessonId: string; fallback: LessonLiveSession }) {
   const session = useLiveSession(lessonId);
-  const playback = useRecordingPlayback();
   const data = session.data;
 
   // Prefer the join-authorized API payload; fall back to curriculum data.
@@ -261,7 +260,7 @@ function LiveSessionCard({ lessonId, fallback }: { lessonId: string; fallback: L
   const instructions = data?.instructions ?? fallback.instructions;
   const dayNumber = data?.dayNumber ?? fallback.dayNumber;
   const state: LiveSessionState = data?.state ?? 'scheduled';
-  const canJoin = Boolean(data?.canJoin && data?.joinUrl);
+  const canJoin = Boolean(data?.canJoin && data?.joinUrl && (state === 'joinable' || state === 'live'));
   const recording = data?.recording ?? {
     status: fallback.recordingStatus ?? 'not_started',
     availableAt: fallback.recordingAvailableAt ?? null,
@@ -271,14 +270,6 @@ function LiveSessionCard({ lessonId, fallback }: { lessonId: string; fallback: L
 
   function join() {
     if (data?.joinUrl) window.open(data.joinUrl, '_blank', 'noopener,noreferrer');
-    else if (fallback.meetingUrl) window.open(fallback.meetingUrl, '_blank', 'noopener,noreferrer');
-  }
-
-  function watchRecording() {
-    if (!recording.recordingId) return;
-    playback.mutate(recording.recordingId, {
-      onSuccess: (r) => window.open(r.playbackUrl, '_blank', 'noopener,noreferrer'),
-    });
   }
 
   return (
@@ -306,36 +297,19 @@ function LiveSessionCard({ lessonId, fallback }: { lessonId: string; fallback: L
           ) : null}
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {canJoin || (state === 'joinable' && fallback.meetingUrl) ? (
+            {canJoin ? (
               <button
                 type="button"
                 onClick={join}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover"
               >
                 <Video className="size-4" aria-hidden />
-                Join meeting
-              </button>
-            ) : state === 'live' ? (
-              <button
-                type="button"
-                onClick={join}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-              >
-                <Video className="size-4" aria-hidden />
-                Join live class
+                {state === 'live' ? 'Join live class' : 'Join meeting'}
               </button>
             ) : null}
 
             {recording.status === 'available' && recording.recordingId ? (
-              <button
-                type="button"
-                onClick={watchRecording}
-                disabled={playback.isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-ink hover:bg-surface-2 disabled:opacity-60"
-              >
-                {playback.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PlayCircle className="size-4" aria-hidden />}
-                Watch recording
-              </button>
+              <RecordingPlayer recordingId={recording.recordingId} />
             ) : recording.status === 'processing' ? (
               <span className="inline-flex items-center gap-1.5 text-xs text-ink-subtle">
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />

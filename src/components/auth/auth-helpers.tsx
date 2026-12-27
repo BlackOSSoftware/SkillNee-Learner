@@ -12,9 +12,9 @@ import { cn } from '@/lib/cn';
 /** Standard heading block for auth pages. */
 export function AuthHeading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="mb-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-ink">{title}</h2>
-      <p className="mt-2 text-sm text-ink-muted">{subtitle}</p>
+    <div className="mb-5 sm:mb-7">
+      <h2 className="text-[1.45rem] font-semibold tracking-tight text-ink min-[360px]:text-2xl">{title}</h2>
+      <p className="mt-1.5 text-sm leading-6 text-ink-muted">{subtitle}</p>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function FormAlert({ error, className }: { error: unknown; className?: st
 
 /** Footer row with links between auth pages. */
 export function AuthLinks({ children }: { children: ReactNode }) {
-  return <p className="mt-6 text-center text-sm text-ink-muted">{children}</p>;
+  return <p className="mt-5 text-center text-sm leading-6 text-ink-muted sm:mt-6">{children}</p>;
 }
 
 export function AuthLink({ href, children }: { href: string; children: ReactNode }) {

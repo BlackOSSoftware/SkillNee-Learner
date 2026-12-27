@@ -11,11 +11,11 @@ export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const inputBase =
-  'w-full rounded-lg border bg-field px-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl border bg-field px-3.5 text-base text-ink placeholder:text-ink-subtle transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm';
 
 function inputBorder(error?: string, className?: string) {
   return cn(
-    'h-11 border-field-border hover:border-field-border-hover focus:border-primary',
+    'h-12 border-field-border hover:border-field-border-hover focus:border-primary',
     error && 'border-danger focus:border-danger focus:ring-danger/20',
     className
   );
