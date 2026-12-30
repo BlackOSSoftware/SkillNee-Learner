@@ -1,16 +1,23 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BookOpen,
   CalendarClock,
   CheckCircle2,
   Clock,
+  CreditCard,
+  Loader2,
   Lock,
   PlayCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useInstallmentPayment } from '@/hooks/enrollment/use-enrollment';
+import { useToast } from '@/providers/toast-provider';
+import { normalizeApiError } from '@/lib/api-error';
+import { formatMinor } from '@/lib/money';
 import type { MyCourse } from '@/types/enrollment';
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
@@ -35,7 +42,29 @@ function formatDate(iso?: string | null): string | null {
 }
 
 export function EnrolledCourseCard({ course }: { course: MyCourse }) {
+  const router = useRouter();
+  const toast = useToast();
+  const installment = useInstallmentPayment();
   const pct = Math.round(course.progressPercentage || 0);
+  const plan = course.paymentPlan;
+  const showPlan = Boolean(plan && plan.type === 'installments' && plan.totalPaise > 0 && !plan.fullyPaid);
+  const currency = course.course.pricing?.currency || 'INR';
+
+  const handlePay = (mode: 'next' | 'full') => {
+    installment.mutate(
+      { enrollmentId: course.enrollmentId, mode },
+      {
+        onSuccess: (result) => {
+          if (result.order?.id) {
+            router.push(`/checkout?order=${result.order.id}`);
+          } else {
+            toast.error('Payment unavailable', 'Could not create a payment order.');
+          }
+        },
+        onError: (e) => toast.error('Payment failed', normalizeApiError(e).message),
+      }
+    );
+  };
   const status = statusStyle(course.enrollmentStatus);
   const completion = course.courseCompletionStatus;
   const isCompleted = completion === 'completed' || course.enrollmentStatus === 'completed';
@@ -146,6 +175,58 @@ export function EnrolledCourseCard({ course }: { course: MyCourse }) {
             <PlayCircle className="size-3.5 shrink-0 text-primary" aria-hidden />
             <span className="truncate">Next: {nextLesson.title}</span>
           </p>
+        ) : null}
+
+        {/* Installment plan */}
+        {showPlan && plan ? (
+          <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-ink">
+                {Math.round(plan.paidShare * 100)}% paid · {plan.installments?.filter((i) => i.status === 'paid').length ?? 0}/
+                {plan.installments?.length ?? '—'} installments
+              </p>
+              <span className="text-[11px] text-ink-subtle">
+                {formatMinor(plan.remainingPaise, currency)} left
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-1.5">
+              {(plan.installments ?? []).map((inst) => (
+                <span
+                  key={inst.index}
+                  title={`Installment ${inst.index}: ${formatMinor(inst.amountPaise, currency)}${inst.status === 'paid' ? ' (paid)' : ''}`}
+                  className={cn(
+                    'h-1.5 flex-1 rounded-full',
+                    inst.status === 'paid' ? 'bg-emerald-500' : 'bg-amber-500/30'
+                  )}
+                />
+              ))}
+            </div>
+            <div className="mt-2.5 flex gap-2">
+              {plan.nextInstallment ? (
+                <button
+                  type="button"
+                  onClick={() => handlePay('next')}
+                  disabled={installment.isPending}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-60"
+                >
+                  {installment.isPending ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  ) : (
+                    <CreditCard className="size-3.5" aria-hidden />
+                  )}
+                  Pay {formatMinor(plan.nextInstallment.amountPaise, currency)}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => handlePay('full')}
+                disabled={installment.isPending}
+                className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-60"
+              >
+                Pay full
+              </button>
+            </div>
+          </div>
         ) : null}
 
         {/* Actions */}

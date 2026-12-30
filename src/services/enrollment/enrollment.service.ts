@@ -27,3 +27,21 @@ export async function enrollFreeCourse(courseId: string): Promise<unknown> {
   });
   return res.data.data.enrollment;
 }
+
+export interface InstallmentPaymentResult {
+  order: import('@/types/commerce').Order;
+  requiresPayment: boolean;
+  reused?: boolean;
+}
+
+/** Create/reuse a pending order for the next installment (or full payoff). */
+export async function createInstallmentPayment(
+  enrollmentId: string,
+  mode: 'next' | 'full' = 'next'
+): Promise<InstallmentPaymentResult> {
+  const res = await apiClient.post<ApiEnvelope<InstallmentPaymentResult>>(
+    `/student/enrollments/${encodeURIComponent(enrollmentId)}/installment-payment`,
+    { mode }
+  );
+  return res.data.data;
+}

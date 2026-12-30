@@ -17,6 +17,8 @@ import { CouponSection, type AppliedCoupon } from '@/components/commerce/coupon-
 import { EmptyState, ErrorState, Skeleton } from '@/components/commerce/state-views';
 import { useCart } from '@/hooks/cart/use-cart';
 import { useBillingProfile, useCheckout } from '@/hooks/checkout/use-checkout';
+import { useCourseDetail } from '@/hooks/courses/use-courses';
+import { useOrder } from '@/hooks/orders/use-orders';
 import {
   useAvailableGateways,
   useCreatePayPalOrder,
@@ -108,6 +110,23 @@ export default function CheckoutPage() {
     });
   }, [savedBilling.data, billingTouched]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [paymentOption, setPaymentOption] = useState<'full' | 'installments'>('full');
+  // ?order=<id> → pay an existing pending order (e.g. installment) instead of cart checkout.
+  const [payOrderId, setPayOrderId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('order');
+    if (id) setPayOrderId(id);
+  }, []);
+  const existingOrder = useOrder(payOrderId ?? undefined, status === 'authenticated');
+  useEffect(() => {
+    const o = existingOrder.data;
+    if (!o) return;
+    if (['pending', 'processing'].includes(o.orderStatus) && o.paymentStatus !== 'captured') {
+      setPhase({ kind: 'awaiting-payment', order: o });
+    } else if (o.paymentStatus === 'captured' || o.orderStatus === 'completed') {
+      setPhase({ kind: 'success', order: o });
+    }
+  }, [existingOrder.data]);
   const [phase, setPhase] = useState<PaymentPhase>({ kind: 'idle' });
   const [selectedGateway, setSelectedGateway] = useState<string | null>(null);
 
@@ -119,6 +138,15 @@ export default function CheckoutPage() {
   const courseIds = useMemo(() => items.map((i) => i.courseId), [items]);
   const currency = items[0]?.currency || 'INR';
   const cartSubtotal = items.reduce((s, i) => s + (i.finalPrice || 0), 0);
+
+  // Installments are only offered for a single paid course that has them enabled.
+  const singleSlug = items.length === 1 ? items[0]?.slug : null;
+  const singleCourse = useCourseDetail(singleSlug ?? '');
+  const installmentCount =
+    singleCourse.data?.pricing?.partialPayment?.enabled &&
+    singleCourse.data.pricing.type !== 'free'
+      ? singleCourse.data.pricing.partialPayment.installments ?? null
+      : null;
 
   const orderId = phase.kind === 'awaiting-payment' || phase.kind === 'success' || phase.kind === 'failed' || phase.kind === 'pending' || phase.kind === 'cancelled'
     ? phase.order?.id ?? null
@@ -149,6 +177,7 @@ export default function CheckoutPage() {
         useCart: true,
         clearCart: true,
         couponCode: appliedCoupon?.code,
+        paymentOption: installmentCount ? paymentOption : undefined,
         billing: {
           fullName: billingPrefill.fullName,
           email: billingPrefill.email,
@@ -710,6 +739,46 @@ export default function CheckoutPage() {
               {phase.kind === 'idle' || phase.kind === 'creating-order' ? (
                 <>
                   <CouponSection courseIds={courseIds} onChange={setAppliedCoupon} />
+                  {installmentCount ? (
+                    <div className="rounded-xl border border-line bg-surface-2/50 p-3">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                        Payment plan
+                      </p>
+                      <div className="space-y-2">
+                        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5 transition-colors has-checked:border-primary has-checked:bg-primary/5">
+                          <input
+                            type="radio"
+                            name="payment-option"
+                            checked={paymentOption === 'full'}
+                            onChange={() => setPaymentOption('full')}
+                            className="mt-0.5 accent-primary"
+                          />
+                          <span>
+                            <span className="block text-sm font-medium text-ink">Pay in full</span>
+                            <span className="block text-xs text-ink-muted">One payment today</span>
+                          </span>
+                        </label>
+                        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5 transition-colors has-checked:border-primary has-checked:bg-primary/5">
+                          <input
+                            type="radio"
+                            name="payment-option"
+                            checked={paymentOption === 'installments'}
+                            onChange={() => setPaymentOption('installments')}
+                            className="mt-0.5 accent-primary"
+                          />
+                          <span>
+                            <span className="block text-sm font-medium text-ink">
+                              {installmentCount} installments
+                            </span>
+                            <span className="block text-xs text-ink-muted">
+                              Pay ~{formatMoney(cartSubtotal / installmentCount, currency)} now — each payment unlocks
+                              that part of the course
+                            </span>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  ) : null}
                   <dl className="space-y-2 border-t border-line pt-4 text-sm">
                     <div className="flex justify-between">
                       <dt className="text-ink-muted">Subtotal</dt>

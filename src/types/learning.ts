@@ -156,6 +156,8 @@ export interface LearningLesson {
   status: string;
   scheduledAt?: string | null;
   locked?: boolean;
+  /** True when the lesson is beyond the paid fraction of an installment plan. */
+  paymentLocked?: boolean;
   description?: string;
   content?: LessonContent;
 }

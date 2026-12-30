@@ -58,13 +58,15 @@ function WorkspaceInner() {
   }, [progress?.lessons]);
 
   // Default selection: explicit ?lesson= → next incomplete → first unlocked lesson.
+  // paymentLocked lessons (unpaid installments) are not selectable.
+  const isSelectable = (l: LearningLesson) => !l.locked && !l.paymentLocked;
   const effectiveLessonId = useMemo(() => {
-    if (selectedLessonId && flatLessons.some((l) => l.id === selectedLessonId && !l.locked)) {
+    if (selectedLessonId && flatLessons.some((l) => l.id === selectedLessonId && isSelectable(l))) {
       return selectedLessonId;
     }
     const nextId = progress?.nextIncompleteLesson?.lessonId;
-    if (nextId && flatLessons.some((l) => l.id === nextId)) return nextId;
-    const first = flatLessons.find((l) => !l.locked);
+    if (nextId && flatLessons.some((l) => l.id === nextId && isSelectable(l))) return nextId;
+    const first = flatLessons.find(isSelectable);
     return first?.id ?? null;
   }, [selectedLessonId, flatLessons, progress?.nextIncompleteLesson?.lessonId]);
 
@@ -229,10 +231,10 @@ function WorkspaceInner() {
               completionStatus={completionByLesson.get(effectiveLessonId)}
               onComplete={handleComplete}
               completing={completeLesson.isPending}
-              onPrev={prevLesson && !prevLesson.locked ? () => handleSelect(prevLesson) : undefined}
-              onNext={nextLesson && !nextLesson.locked ? () => handleSelect(nextLesson) : undefined}
-              hasPrev={Boolean(prevLesson && !prevLesson.locked)}
-              hasNext={Boolean(nextLesson && !nextLesson.locked)}
+              onPrev={prevLesson && isSelectable(prevLesson) ? () => handleSelect(prevLesson) : undefined}
+              onNext={nextLesson && isSelectable(nextLesson) ? () => handleSelect(nextLesson) : undefined}
+              hasPrev={Boolean(prevLesson && isSelectable(prevLesson))}
+              hasNext={Boolean(nextLesson && isSelectable(nextLesson))}
             />
           ) : (
             <EmptyState

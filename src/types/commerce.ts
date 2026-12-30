@@ -40,6 +40,8 @@ export interface CheckoutInput {
   clearCart?: boolean;
   courseIds?: string[];
   couponCode?: string;
+  /** 'installments' splits the final total into the course's configured parts (single-course only). */
+  paymentOption?: 'full' | 'installments';
   billing?: BillingDetails;
 }
 
@@ -101,6 +103,12 @@ export interface Order {
   gatewayOrderId?: string | null;
   gatewayPaymentId?: string | null;
   couponSnapshot?: CouponSnapshot | null;
+  paymentKind?: 'full' | 'installment';
+  enrollmentId?: string | null;
+  installmentIndex?: number | null;
+  installmentCount?: number | null;
+  planTotalPaise?: number | null;
+  installmentSchedule?: number[] | null;
   fulfillmentStatus?: string;
   completedAt?: string | null;
   cancelledAt?: string | null;

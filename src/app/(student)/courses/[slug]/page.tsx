@@ -411,6 +411,22 @@ export default function CourseDetailPage() {
                 {course.pricing?.currency && !price.isFree ? (
                   <p className="text-xs text-ink-subtle">{course.pricing.currency}</p>
                 ) : null}
+                {(() => {
+                  const pp = course.pricing?.partialPayment;
+                  const n = pp?.installments;
+                  const eff =
+                    course.pricing?.salePrice && course.pricing.salePrice > 0
+                      ? course.pricing.salePrice
+                      : course.pricing?.regularPrice;
+                  if (pp?.enabled && n && eff && eff > 0 && course.pricing?.type !== 'free') {
+                    return (
+                      <p className="mt-1 text-xs font-medium text-ink-muted">
+                        or {n} × {formatMoney(eff / n, course.pricing?.currency || 'INR')} — pay in installments
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
 
               <CourseActionButton course={course} className="w-full" />

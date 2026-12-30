@@ -50,7 +50,16 @@ export function CourseActionButton({
 
   const type = resolveType(course);
 
-  if (type === 'LIVE_SESSION') {
+  // LIVE_SESSION: started batches need an application; upcoming ones are
+  // bought directly like prerecorded courses. Prefer the live start date
+  // (always fresh) and fall back to the backend eligibility flag.
+  const liveStarted =
+    type === 'LIVE_SESSION' &&
+    (course.liveSession?.startDate
+      ? new Date(course.liveSession.startDate) <= new Date()
+      : course.enrollmentEligibility === 'application');
+
+  if (type === 'LIVE_SESSION' && liveStarted) {
     return (
       <Link
         href={`/courses/${course.slug}/apply`}
@@ -60,8 +69,31 @@ export function CourseActionButton({
           className
         )}
       >
-        {course.actionLabel || 'Apply Now'}
+        {course.actionLabel === 'Buy Now' ? 'Apply Now' : course.actionLabel || 'Apply Now'}
       </Link>
+    );
+  }
+
+  // Upcoming live batch — student can either apply or buy directly.
+  if (type === 'LIVE_SESSION') {
+    return (
+      <div className={cn('flex w-full flex-col gap-2 sm:flex-row', className)}>
+        <Link
+          href={`/courses/${course.slug}/apply`}
+          className={cn(
+            'inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors',
+            'bg-primary text-primary-fg hover:bg-primary-hover'
+          )}
+        >
+          Apply Now
+        </Link>
+        <AddToCartButton
+          courseId={course.id}
+          slug={course.slug}
+          enrolled={course.enrolled}
+          className="flex-1"
+        />
+      </div>
     );
   }
 

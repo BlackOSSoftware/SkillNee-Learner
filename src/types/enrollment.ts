@@ -49,6 +49,24 @@ export interface MyCourseNextLesson {
   [key: string]: unknown;
 }
 
+export interface InstallmentInfo {
+  index: number;
+  amountPaise: number;
+  status: 'pending' | 'paid' | string;
+  paidAt?: string | null;
+}
+
+export interface PaymentPlan {
+  type: 'installments' | string;
+  totalPaise: number;
+  paidPaise: number;
+  remainingPaise: number;
+  paidShare: number;
+  fullyPaid: boolean;
+  nextInstallment?: { index: number; amountPaise: number } | null;
+  installments?: InstallmentInfo[];
+}
+
 export interface MyCourse {
   enrollmentId: string;
   enrollmentStatus: string;
@@ -56,6 +74,7 @@ export interface MyCourse {
   enrolledAt?: string;
   enrollmentExpiresAt?: string | null;
   progressPercentage: number;
+  paymentPlan?: PaymentPlan | null;
   completedLessonsCount?: number;
   totalRequiredLessons?: number;
   courseCompletionStatus?: string;

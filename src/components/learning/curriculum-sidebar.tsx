@@ -120,7 +120,8 @@ export function CurriculumSidebar({
                     const Icon = TYPE_ICONS[lesson.type] ?? FileText;
                     const isSelected = lesson.id === selectedLessonId;
                     const completed = completionByLesson.get(lesson.id) === 'completed';
-                    const locked = lesson.locked;
+                    const paymentLocked = Boolean(lesson.paymentLocked);
+                    const locked = lesson.locked || paymentLocked;
                     const duration = formatDuration(lesson.durationSeconds);
                     return (
                       <li key={lesson.id}>
@@ -158,6 +159,10 @@ export function CurriculumSidebar({
                           {lesson.isPreview && !locked ? (
                             <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-primary">
                               Preview
+                            </span>
+                          ) : paymentLocked ? (
+                            <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-600 dark:text-amber-400">
+                              Pay
                             </span>
                           ) : null}
                         </button>

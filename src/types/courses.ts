@@ -30,6 +30,7 @@ export interface CoursePricing {
   regularPrice?: number | null;
   salePrice?: number | null;
   currency?: string;
+  partialPayment?: { enabled?: boolean; installments?: number };
 }
 
 export interface CourseInstructor {
@@ -146,6 +147,7 @@ export interface CurriculumLesson {
   status?: string;
   scheduledAt?: string | null;
   locked?: boolean;
+  paymentLocked?: boolean;
   description?: string;
 }
 

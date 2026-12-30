@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createInstallmentPayment,
   enrollFreeCourse,
   getStudentDashboard,
   listMyCourses,
@@ -37,6 +38,18 @@ export function useEnrollFree() {
       queryClient.invalidateQueries({ queryKey: queryKeys.courses.detail('') });
       queryClient.invalidateQueries({ queryKey: ['courses'] });
       void courseId;
+    },
+  });
+}
+
+/** Create a pending order for the next installment / full payoff. */
+export function useInstallmentPayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ enrollmentId, mode }: { enrollmentId: string; mode?: 'next' | 'full' }) =>
+      createInstallmentPayment(enrollmentId, mode ?? 'next'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enrollment'] });
     },
   });
 }
